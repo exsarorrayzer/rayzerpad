@@ -65,3 +65,7 @@ MIT
 ## author
 
 Rayzer
+
+## EXTRA NOTE
+https://www.virustotal.com/gui/file-analysis/YTg2OTc4YjAzNjBlZGI2ZjhmN2YxMWNmYzk5ZGY3N2Q6MTc4NDI5MDc5MQ==
+you can build the project using visual studio there is no malware or any that type of stuff
