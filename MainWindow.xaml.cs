@@ -23,6 +23,7 @@ namespace RayzerPad
         private readonly List<int> _findMatches = new();
         private int _currentMatchIndex = -1;
         private bool _isUpdatingEditor;
+        private readonly string[] _startupFilePaths;
 
         private static readonly string[] FontFamilyNames = new[]
         {
@@ -40,8 +41,14 @@ namespace RayzerPad
 
         public string ActiveTabId { get; private set; } = string.Empty;
 
-        public MainWindow()
+        public MainWindow(IEnumerable<string>? startupFilePaths = null)
         {
+            _startupFilePaths = startupFilePaths?
+                .Where(path => !string.IsNullOrWhiteSpace(path))
+                .Select(path => path.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray() ?? Array.Empty<string>();
+
             InitializeComponent();
             Loaded += MainWindow_Loaded;
             BuildThemeOptions();
@@ -61,7 +68,19 @@ namespace RayzerPad
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            CreateNewTab();
+            if (_startupFilePaths.Length == 0)
+            {
+                CreateNewTab();
+            }
+            else
+            {
+                foreach (var filePath in _startupFilePaths)
+                    OpenFile(filePath);
+
+                if (_tabs.Count == 0)
+                    CreateNewTab();
+            }
+
             Editor.Focus();
 
             Editor.ApplyTemplate();
@@ -239,25 +258,35 @@ namespace RayzerPad
             };
 
             if (dialog.ShowDialog() == true)
+                OpenFile(dialog.FileName);
+        }
+
+        private void OpenFile(string filePath)
+        {
+            try
             {
+                var fullPath = Path.GetFullPath(filePath);
                 var existing = _tabs.FirstOrDefault(t =>
-                    string.Equals(t.FilePath, dialog.FileName, StringComparison.OrdinalIgnoreCase));
+                    string.Equals(t.FilePath, fullPath, StringComparison.OrdinalIgnoreCase));
                 if (existing != null)
                 {
                     SwitchToTab(existing);
                     return;
                 }
 
-                try
-                {
-                    var content = File.ReadAllText(dialog.FileName);
-                    CreateNewTab(content, dialog.FileName);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error opening file:\n{ex.Message}", "Error",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                if (Directory.Exists(fullPath))
+                    throw new IOException("The selected path is a directory.");
+
+                var content = File.Exists(fullPath)
+                    ? File.ReadAllText(fullPath)
+                    : string.Empty;
+
+                CreateNewTab(content, fullPath);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error opening file:\n{ex.Message}", "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

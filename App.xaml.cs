@@ -10,6 +10,10 @@ namespace RayzerPad
             base.OnStartup(e);
             var savedTheme = Settings.Default.CurrentTheme ?? "dark";
             Themes.ThemeManager.ApplyTheme(savedTheme, 0);
+
+            var mainWindow = new MainWindow(e.Args);
+            MainWindow = mainWindow;
+            mainWindow.Show();
         }
     }
 }

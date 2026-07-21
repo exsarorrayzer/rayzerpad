@@ -12,6 +12,8 @@ a minimal text editor i built because i was tired of bulky editors for quick edi
 - ctrl+g goes to a specific line
 - keyboard shortcuts: ctrl+s, ctrl+n, ctrl+o, ctrl+w, ctrl+f, ctrl+h
 - frameless window with custom titlebar
+- opens text and code files from the Windows "Open with RayzerPad" context menu
+- command-line support: `rayzerpad file.txt` or `rayzerpad file1.json file2.md`
 
 ## how to build
 
@@ -34,6 +36,10 @@ dotnet publish -c Release -r win-x64 --self-contained true -o Publish
 ```
 
 2. compile the installer with Inno Setup
+
+The installer registers RayzerPad for common text/code file extensions and adds
+the install directory to the current user's `PATH`. Open a new terminal after
+installation before using the `rayzerpad` command.
 
 ## project structure
 
